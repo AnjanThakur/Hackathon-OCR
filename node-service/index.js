@@ -6,7 +6,7 @@ const { callPythonNER } = require('./ocr');
 const db = require('./db');
 
 const app = express();
-const PORT = 3000;
+const PORT = 4000;
 
 // Upload configuration
 const upload = multer({ dest: 'uploads/' });
@@ -31,8 +31,8 @@ app.post('/upload-report', upload.single('file'), async (req, res) => {
     const report = {
       id: Date.now(),
       filename: req.file.originalname,
-      text: nerData.text,  // Note: Your Python response has "pages" array, not "text". Adjust if needed.
-      entities: nerData.entities,  // Adjust based on Python response structure.
+      ocr_text: nerData.ocr_text,  // Note: Your Python response has "pages" array, not "text". Adjust if needed.
+      extracted_entities: nerData.extracted_entities,  // Adjust based on Python response structure.
       createdAt: new Date()
     };
     db.reports.push(report);

@@ -95,8 +95,6 @@ def extract_entities_with_gemini(text: str) -> Dict[str, Any]:
     )
 
     try:
-        # The API now directly returns a parsed JSON object when configured
-        # but wrapping in a try-except is still good practice.
         parsed_json = json.loads(response.text)
         return parsed_json
     except json.JSONDecodeError:
@@ -133,25 +131,32 @@ def extract_entities_endpoint():
         full_text = "\n\n--- Page Break ---\n\n".join([p["text"] for p in pages])
         
         if not full_text.strip():
-             return jsonify({'error': 'OCR could not extract any text from the document.'}), 400
+            return jsonify({'error': 'OCR could not extract any text from the document.'}), 400
 
         # Step 2: Extract entities using Gemini
         print("Sending OCR text to Gemini for entity extraction...")
         gemini_json = extract_entities_with_gemini(full_text)
 
-        # Step 3: Return the successful response
-        return jsonify({
+        # Step 3: Build response
+        response_data = {
             "filename": file.filename,
             "ocr_text": full_text,
             "extracted_entities": gemini_json
-        })
+        }
+
+        # ✅ Print final response in terminal
+        print("Final JSON response:")
+        print(json.dumps(response_data, indent=2, ensure_ascii=False))
+
+        # Step 4: Return the successful response
+        return jsonify(response_data)
 
     except Exception as e:
         print(f"An error occurred during processing: {e}")
         return jsonify({'error': f'An internal error occurred: {str(e)}'}), 500
     
     finally:
-        # Step 4: Clean up the temporary file in all cases
+        # Step 5: Clean up the temporary file in all cases
         if os.path.exists(file_path):
             os.unlink(file_path)
             print(f"Cleaned up temporary file: {file_path}")

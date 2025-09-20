@@ -8,7 +8,7 @@ async function callPythonNER(filePath, originalname) {
     console.log("Form==>", form);
 
     try {
-        const response = await axios.post('http://127.0.0.1:5000/extract-entities', form, {
+        const response = await axios.post('http://hackathon-ocr-server-py-production.up.railway.app/extract-entities', form, {
             headers: form.getHeaders()
         });
         return response.data; // { filename: "...", pages: [...] }
